@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smart Todo</title>
+
+<style>
+body{
+    font-family:Segoe UI;
+    background:linear-gradient(120deg,#4e73df,#6f42c1);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+}
+
+.container{
+    background:white;
+    width:420px;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h2{text-align:center;}
+
+input{
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:2px solid #ccc;
+    margin-bottom:10px;
+}
+
+button{
+    padding:8px 12px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    color:white;
+}
+
+.add{background:#4e73df;}
+.delete{background:#e74a3b;}
+.done{background:#1cc88a;}
+
+.task{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#f8f9fc;
+    padding:8px;
+    margin:6px 0;
+    border-radius:8px;
+}
+
+.completed{
+    text-decoration:line-through;
+    color:gray;
+}
+
+.footer{
+    text-align:center;
+    margin-top:10px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Smart Todo</h2>
+
+<input type="text" id="taskInput" placeholder="Enter task...">
+<button class="add" onclick="addTask()">Add Task</button>
+
+<div id="taskList"></div>
+
+<div class="footer">
+Pending: <span id="count">0</span>
+</div>
+
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function save(){
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function render(){
+    const list = document.getElementById("taskList");
+    list.innerHTML="";
+    let pending = 0;
+
+    tasks.forEach((task,index)=>{
+        const div = document.createElement("div");
+        div.className="task";
+
+        const name = document.createElement("span");
+        name.textContent = task.name;
+        if(task.completed){
+            name.classList.add("completed");
+        }else{
+            pending++;
+        }
+
+        const btnGroup = document.createElement("div");
+
+        const doneBtn = document.createElement("button");
+        doneBtn.textContent="✔";
+        doneBtn.className="done";
+        doneBtn.onclick=()=>{
+            task.completed=!task.completed;
+            save();
+            render();
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent="✖";
+        delBtn.className="delete";
+        delBtn.onclick=()=>{
+            tasks.splice(index,1);
+            save();
+            render();
+        };
+
+        btnGroup.appendChild(doneBtn);
+        btnGroup.appendChild(delBtn);
+
+        div.appendChild(name);
+        div.appendChild(btnGroup);
+
+        list.appendChild(div);
+    });
+
+    document.getElementById("count").textContent = pending;
+}
+
+function addTask(){
+    const input = document.getElementById("taskInput");
+    if(input.value.trim()=="") return;
+
+    tasks.push({
+        name:input.value,
+        completed:false
+    });
+
+    input.value="";
+    save();
+    render();
+}
+
+render();
+</script>
+
+</body>
+</html>

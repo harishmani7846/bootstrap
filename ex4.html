@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NeoQuiz – Interactive Learning Experience</title>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:radial-gradient(circle at top left,#1f1c2c,#928dab);
+    overflow:hidden;
+}
+
+body::before, body::after{
+    content:'';
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,0.05);
+    animation:float 10s infinite alternate ease-in-out;
+}
+
+body::before{
+    width:300px;
+    height:300px;
+    top:-100px;
+    left:-100px;
+}
+
+body::after{
+    width:400px;
+    height:400px;
+    bottom:-150px;
+    right:-150px;
+}
+
+@keyframes float{
+    from{transform:translateY(0px);}
+    to{transform:translateY(40px);}
+}
+
+.card{
+    width:800px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(20px);
+    border-radius:25px;
+    padding:40px;
+    color:white;
+    box-shadow:0 25px 60px rgba(0,0,0,0.5);
+    position:relative;
+    z-index:2;
+}
+
+h1{
+    font-family:'Orbitron',sans-serif;
+    letter-spacing:2px;
+    margin-bottom:10px;
+}
+
+.section{
+    display:none;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:12px;
+    border:none;
+    outline:none;
+}
+
+button{
+    background:linear-gradient(45deg,#00c6ff,#0072ff);
+    border:none;
+    padding:12px 30px;
+    border-radius:30px;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:10px;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.08);
+}
+
+.progress-bar{
+    height:10px;
+    background:#444;
+    border-radius:20px;
+    margin:15px 0;
+    overflow:hidden;
+}
+
+.progress{
+    height:100%;
+    width:0%;
+    background:linear-gradient(45deg,#00ffcc,#00c6ff);
+    transition:0.4s;
+}
+
+.timer{
+    margin:15px 0;
+    font-size:18px;
+}
+
+.question{
+    font-size:22px;
+    margin:20px 0;
+}
+
+.options label{
+    display:block;
+    padding:12px;
+    margin-bottom:12px;
+    border-radius:15px;
+    background:rgba(255,255,255,0.1);
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.options label:hover{
+    background:rgba(255,255,255,0.25);
+    transform:scale(1.03);
+}
+
+.correct{
+    background:#00c853 !important;
+}
+
+.wrong{
+    background:#d50000 !important;
+}
+
+.score-board{
+    position:absolute;
+    top:20px;
+    right:30px;
+    font-weight:bold;
+    font-size:18px;
+}
+
+.result-box{
+    text-align:center;
+}
+
+.badge{
+    display:inline-block;
+    padding:12px 25px;
+    border-radius:30px;
+    background:#ffd600;
+    color:black;
+    margin-top:15px;
+    font-weight:bold;
+    animation:pulse 1s infinite alternate;
+}
+
+@keyframes pulse{
+    from{transform:scale(1);}
+    to{transform:scale(1.1);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<div class="score-board">
+Score: <span id="liveScore">0</span>
+</div>
+
+<div class="section login">
+    <h1>NeoQuiz</h1>
+    <p>Next-Gen Interactive Learning</p>
+    <input type="text" id="user" placeholder="Username">
+    <input type="password" id="pass" placeholder="Password">
+    <button id="loginBtn">Enter</button>
+</div>
+
+<div class="section home">
+    <h1>Welcome, <span id="displayUser"></span></h1>
+    <p>Test your Web Development Skills</p>
+    <button id="startBtn">Start Challenge</button>
+</div>
+
+<div class="section quiz">
+    <div class="progress-bar">
+        <div class="progress"></div>
+    </div>
+
+    <div class="timer">
+        Time Left: <span id="time">20</span>s
+    </div>
+
+    <div class="question"></div>
+    <div class="options"></div>
+    <button id="nextBtn">Next</button>
+</div>
+
+<div class="section result">
+    <div class="result-box">
+        <h1>Mission Completed</h1>
+        <p id="finalScore"></p>
+        <div class="badge" id="badgeText"></div>
+        <br><br>
+        <button onclick="location.reload()">Play Again</button>
+    </div>
+</div>
+
+</div>
+
+<script>
+$(function(){
+
+$(".login").show();
+
+const questions=[
+ {q:"Which language runs in browser?",o:["Python","Java","JavaScript","C++"],a:2},
+ {q:"React is a?",o:["Database","Library","Server","Protocol"],a:1},
+ {q:"HTTP status 404 means?",o:["Success","Forbidden","Not Found","Redirect"],a:2},
+ {q:"Which is backend framework?",o:["Django","HTML","CSS","Bootstrap"],a:0},
+ {q:"JSON stands for?",o:["JavaScript Object Notation","Java Syntax Object Network","None","Joint Script Object Name"],a:0}
+];
+
+let index=0,score=0,timer,time=20,answered=[];
+
+$("#loginBtn").click(function(){
+    if($("#user").val()==""||$("#pass").val()==""){
+        alert("Enter details");
+        return;
+    }
+    $("#displayUser").text($("#user").val());
+    $(".login").hide();
+    $(".home").fadeIn();
+});
+
+$("#startBtn").click(function(){
+    $(".home").hide();
+    $(".quiz").fadeIn();
+    loadQuestion();
+});
+
+function startTimer(){
+    clearInterval(timer);
+    time=20;
+    $("#time").text(time);
+
+    timer=setInterval(function(){
+        time--;
+        $("#time").text(time);
+        if(time<=0){
+            clearInterval(timer);
+            revealAnswer();
+        }
+    },1000);
+}
+
+function updateProgress(){
+    let percent=((index+1)/questions.length)*100;
+    $(".progress").css("width",percent+"%");
+}
+
+function loadQuestion(){
+    startTimer();
+    updateProgress();
+    $(".question").text((index+1)+". "+questions[index].q);
+    $(".options").html("");
+
+    questions[index].o.forEach(function(opt,i){
+        $(".options").append(
+            `<label><input type="radio" name="option" value="${i}"> ${opt}</label>`
+        );
+    });
+}
+
+$(document).on("click","input[type='radio']",function(){
+    if(answered[index]) return;
+
+    answered[index]=true;
+    clearInterval(timer);
+
+    let val=Number(this.value);
+
+    if(val==questions[index].a){
+        score++;
+        $("#liveScore").text(score);
+        $(this).parent().addClass("correct");
+    }else{
+        $(this).parent().addClass("wrong");
+        $(".options label").eq(questions[index].a).addClass("correct");
+    }
+});
+
+function revealAnswer(){
+    if(!answered[index]){
+        $(".options label").eq(questions[index].a).addClass("correct");
+        answered[index]=true;
+    }
+}
+
+$("#nextBtn").click(function(){
+    if(index<questions.length-1){
+        index++;
+        loadQuestion();
+    }else{
+        showResult();
+    }
+});
+
+function showResult(){
+    $(".quiz").hide();
+    $(".result").fadeIn();
+    $("#finalScore").text("Final Score: "+score+" / "+questions.length);
+
+    let badge="Beginner";
+    if(score>=4) badge="Elite Coder";
+    else if(score>=3) badge="Rising Star";
+
+    $("#badgeText").text(badge);
+}
+
+});
+</script>
+
+</body>
+</html>
