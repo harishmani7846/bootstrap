@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Loan EMI Calculator</title>
+
+<style>
+
+body{
+    background: linear-gradient(135deg,#5f9cff,#7b4b94);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    width:350px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    text-align:center;
+}
+
+h2{
+    color:#5a4fcf;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-bottom:15px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    background:#5a4fcf;
+    color:white;
+    border:none;
+    border-radius:6px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#473bb8;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+<h2>Loan EMI Calculator</h2>
+
+<form action="/emicalculator" method="post">
+
+<label>Loan Amount</label>
+<input type="text" name="amount" required>
+
+<label>Interest Rate (%)</label>
+<input type="text" name="rate" required>
+
+<label>Time (Years)</label>
+<input type="text" name="time" required>
+
+<button type="submit">Calculate EMI</button>
+
+</form>
+
+</div>
+
+</body>
+</html>
